@@ -2,7 +2,7 @@
 import { Header } from "./components/Header";
 import Inicio from "./pages/Inicio";
 import SobreNosotros from "./pages/Sobrenosotros";
-import MisionVision from "./pages/MisionVision";
+import MisionVision from "./pages/misionvision";
 import ServiciosProductos from "./pages/Serviciosproductos";
 import ClientesAliados from "./pages/Clientesaliados";
 import Galeria from "./pages/Galeria";
