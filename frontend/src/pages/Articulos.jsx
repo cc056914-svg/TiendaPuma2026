@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 function Articulos() {
-    const API = "http://localhost:3001/articulos";
-    const API_FABRICANTES = "http://localhost:3001/fabricantes";
+    const API = `${import.meta.env.VITE_API_URL}/articulos`;
+const API_FABRICANTES = `${import.meta.env.VITE_API_URL}/fabricantes`;
 
     const [articulos, setArticulos] = useState([]);
     const [fabricantes, setFabricantes] = useState([]);

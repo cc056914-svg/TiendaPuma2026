@@ -7,14 +7,16 @@ const conexion = require("../config/db");
 router.get("/", (req, res) => {
     const sql = `
         SELECT
-            articulos.idarticulo,
+            articulos.id AS idarticulo,
             articulos.nombre,
+            articulos.descripcion,
             articulos.precio,
-            articulos.idfabricante,
-            proveedor.nombre AS fabricante
+            articulos.stock,
+            articulos.proveedor_id AS idfabricante,
+            proveedores.nombre AS fabricante
         FROM articulos
-        LEFT JOIN proveedor
-        ON articulos.idfabricante = proveedor.idfabricante
+        LEFT JOIN proveedores
+        ON articulos.proveedor_id = proveedores.id
     `;
 
     conexion.query(sql, (error, resultados) => {
@@ -31,61 +33,86 @@ router.get("/", (req, res) => {
 
 // AGREGAR ARTICULO
 router.post("/", (req, res) => {
-    const { nombre, precio, idfabricante } = req.body;
+    const { nombre, precio, idfabricante, descripcion, stock } = req.body;
 
     const sql = `
-        INSERT INTO articulos (nombre, precio, idfabricante)
-        VALUES (?, ?, ?)
+        INSERT INTO articulos
+        (nombre, precio, proveedor_id, descripcion, stock)
+        VALUES (?, ?, ?, ?, ?)
     `;
 
-    conexion.query(sql, [nombre, precio, idfabricante], (error, resultado) => {
-        if (error) {
-            return res.status(500).json({
-                mensaje: "Error al agregar artículo",
-                error: error.message
+    conexion.query(
+        sql,
+        [nombre, precio, idfabricante || null, descripcion || null, stock ?? 0],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al agregar artículo",
+                    error: error.message
+                });
+            }
+
+            res.status(201).json({
+                mensaje: "Artículo agregado correctamente",
+                id: resultado.insertId
             });
         }
-
-        res.json({
-            mensaje: "Artículo agregado correctamente",
-            id: resultado.insertId
-        });
-    });
+    );
 });
 
 // ACTUALIZAR ARTICULO
 router.put("/:id", (req, res) => {
-    const { nombre, precio, idfabricante } = req.body;
+    const { nombre, precio, idfabricante, descripcion, stock } = req.body;
 
     const sql = `
         UPDATE articulos
-        SET nombre = ?, precio = ?, idfabricante = ?
-        WHERE idarticulo = ?
+        SET nombre = ?,
+            precio = ?,
+            proveedor_id = ?,
+            descripcion = ?,
+            stock = ?
+        WHERE id = ?
     `;
 
-    conexion.query(sql, [nombre, precio, idfabricante, req.params.id], (error) => {
-        if (error) {
-            return res.status(500).json({
-                mensaje: "Error al actualizar artículo",
-                error: error.message
+    conexion.query(
+        sql,
+        [nombre, precio, idfabricante || null, descripcion || null, stock ?? 0, req.params.id],
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    mensaje: "Error al actualizar artículo",
+                    error: error.message
+                });
+            }
+
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({
+                    mensaje: "Artículo no encontrado"
+                });
+            }
+
+            res.json({
+                mensaje: "Artículo actualizado correctamente"
             });
         }
-
-        res.json({
-            mensaje: "Artículo actualizado correctamente"
-        });
-    });
+    );
 });
 
 // ELIMINAR ARTICULO
 router.delete("/:id", (req, res) => {
-    const sql = "DELETE FROM articulos WHERE idarticulo = ?";
+    const sql = "DELETE FROM articulos WHERE id = ?";
 
-    conexion.query(sql, [req.params.id], (error) => {
+    conexion.query(sql, [req.params.id], (error, resultado) => {
         if (error) {
             return res.status(500).json({
                 mensaje: "Error al eliminar artículo",
                 error: error.message
+            });
+        }
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({
+                mensaje: "Artículo no encontrado"
             });
         }
 

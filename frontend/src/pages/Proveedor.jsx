@@ -6,8 +6,9 @@ function Provedor() {
 
     const [formulario, setFormulario] = useState({
         nombre: "",
-        pais: "",
-        fecha_fundacion: ""
+        telefono: "",
+        correo: "",
+        direccion: ""
     });
 
     const [idEditar, setIdEditar] = useState(null);
@@ -15,35 +16,11 @@ function Provedor() {
     const [fabricantesFiltrados, setFabricantesFiltrados] = useState(null);
     const [cargando, setCargando] = useState(false);
 
-    const API = "http://localhost:3001/fabricantes";
+    const API = `${import.meta.env.VITE_API_URL}/fabricantes`;
 
-    // CONSULTAR FABRICANTES AL ABRIR LA SECCIÓN
+    // CONSULTAR FABRICANTES
     useEffect(() => {
-        let activo = true;
-
-        const cargarFabricantes = async () => {
-            try {
-                const respuesta = await fetch(API);
-
-                if (!respuesta.ok) {
-                    throw new Error("No se pudieron consultar los fabricantes");
-                }
-
-                const datos = await respuesta.json();
-
-                if (activo) {
-                    setFabricantes(datos);
-                }
-            } catch (error) {
-                console.error("Error al consultar fabricantes:", error);
-            }
-        };
-
-        cargarFabricantes();
-
-        return () => {
-            activo = false;
-        };
+        obtenerFabricantes();
     }, []);
 
     // ACTUALIZAR TABLA
@@ -56,13 +33,11 @@ function Provedor() {
             }
 
             const datos = await respuesta.json();
-
             setFabricantes(datos);
             setFabricantesFiltrados(null);
 
         } catch (error) {
-            console.error("Error al actualizar fabricantes:", error);
-            alert(error.message);
+            console.error("Error al consultar fabricantes:", error);
         }
     };
 
@@ -104,8 +79,9 @@ function Provedor() {
     const limpiarFormulario = () => {
         setFormulario({
             nombre: "",
-            pais: "",
-            fecha_fundacion: ""
+            telefono: "",
+            correo: "",
+            direccion: ""
         });
 
         setIdEditar(null);
@@ -115,8 +91,8 @@ function Provedor() {
     const guardarFabricante = async (e) => {
         e.preventDefault();
 
-        if (!formulario.nombre.trim() || !formulario.pais.trim()) {
-            alert("Completa el nombre y el país del fabricante");
+        if (!formulario.nombre.trim()) {
+            alert("Ingresa el nombre del fabricante");
             return;
         }
 
@@ -125,8 +101,9 @@ function Provedor() {
 
         const datosEnviar = {
             nombre: formulario.nombre.trim(),
-            pais: formulario.pais.trim(),
-            fecha_fundacion: formulario.fecha_fundacion || null
+            telefono: formulario.telefono.trim(),
+            correo: formulario.correo.trim(),
+            direccion: formulario.direccion.trim()
         };
 
         try {
@@ -174,10 +151,9 @@ function Provedor() {
 
         setFormulario({
             nombre: fabricante.nombre || "",
-            pais: fabricante.pais || "",
-            fecha_fundacion: fabricante.fecha_fundacion
-                ? String(fabricante.fecha_fundacion).slice(0, 10)
-                : ""
+            telefono: fabricante.telefono || "",
+            correo: fabricante.correo || "",
+            direccion: fabricante.direccion || ""
         });
     };
 
@@ -203,7 +179,6 @@ function Provedor() {
             }
 
             alert("Fabricante eliminado correctamente");
-
             await obtenerFabricantes();
 
         } catch (error) {
@@ -212,7 +187,7 @@ function Provedor() {
         }
     };
 
-    // LISTA QUE SE MOSTRARÁ EN LA TABLA
+    // LISTA QUE SE MOSTRARÁ
     const listaMostrar = fabricantesFiltrados === null
         ? fabricantes
         : fabricantesFiltrados;
@@ -281,18 +256,27 @@ function Provedor() {
 
                 <input
                     type="text"
-                    name="pais"
-                    placeholder="País"
-                    value={formulario.pais}
+                    name="telefono"
+                    placeholder="Teléfono"
+                    value={formulario.telefono}
                     onChange={manejarCambio}
-                    required
                     className="border p-3 rounded-lg"
                 />
 
                 <input
-                    type="date"
-                    name="fecha_fundacion"
-                    value={formulario.fecha_fundacion}
+                    type="email"
+                    name="correo"
+                    placeholder="Correo electrónico"
+                    value={formulario.correo}
+                    onChange={manejarCambio}
+                    className="border p-3 rounded-lg"
+                />
+
+                <input
+                    type="text"
+                    name="direccion"
+                    placeholder="Dirección"
+                    value={formulario.direccion}
                     onChange={manejarCambio}
                     className="border p-3 rounded-lg"
                 />
@@ -327,8 +311,9 @@ function Provedor() {
                         <tr>
                             <th className="p-4">ID</th>
                             <th className="p-4">Fabricante</th>
-                            <th className="p-4">País</th>
-                            <th className="p-4">Fecha de fundación</th>
+                            <th className="p-4">Teléfono</th>
+                            <th className="p-4">Correo</th>
+                            <th className="p-4">Dirección</th>
                             <th className="p-4">Acciones</th>
                         </tr>
                     </thead>
@@ -348,13 +333,15 @@ function Provedor() {
                                 </td>
 
                                 <td className="p-4">
-                                    {fabricante.pais}
+                                    {fabricante.telefono || "No especificado"}
                                 </td>
 
                                 <td className="p-4">
-                                    {fabricante.fecha_fundacion
-                                        ? String(fabricante.fecha_fundacion).slice(0, 10)
-                                        : "No especificada"}
+                                    {fabricante.correo || "No especificado"}
+                                </td>
+
+                                <td className="p-4">
+                                    {fabricante.direccion || "No especificada"}
                                 </td>
 
                                 <td className="p-4">
@@ -382,7 +369,7 @@ function Provedor() {
                         {listaMostrar.length === 0 && (
                             <tr>
                                 <td
-                                    colSpan="5"
+                                    colSpan="6"
                                     className="p-6 text-center text-gray-500"
                                 >
                                     No se encontraron fabricantes.
